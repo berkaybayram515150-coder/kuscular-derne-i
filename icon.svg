@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="100" fill="#1e392a"/>
+<path d="M100 290c60-105 145-140 238-105-35 7-57 25-69 48 58-13 103 1 143 42-53-15-92-8-126 18-46 36-105 40-186-3z" fill="#f4f0e5"/>
+<circle cx="347" cy="206" r="12" fill="#e8ad54"/>
+<path d="M400 238l48 10-47 15z" fill="#e8ad54"/>
+<text x="256" y="410" font-family="Arial,sans-serif" font-size="38" font-weight="bold" text-anchor="middle" fill="#e8ad54">KUŞÇULAR</text>
+</svg>

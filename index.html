@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#1e392a"><meta name="description" content="KUŞÇULAR DERNEĞİ 3D güvercin yaşam simülatörü"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>KUŞÇULAR DERNEĞİ — Güvercin Simülatörü</title>
+<style>
+:root{--forest:#1e392a;--leaf:#376447;--cream:#f4f0e5;--gold:#e8ad54;--ink:#26372d}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#9dcde5;font-family:system-ui,Arial,sans-serif;color:var(--ink)}
+canvas{display:block}button,select,input{font:inherit}button{border:0;border-radius:10px;padding:9px 11px;background:var(--leaf);color:white;font-weight:750;cursor:pointer}button:active{filter:brightness(1.2);transform:scale(.985)}button:disabled{opacity:.45;cursor:not-allowed}
+#brand,#stats{position:fixed;z-index:4;top:10px;background:#142a21e8;color:white;border-radius:13px;padding:9px 12px;box-shadow:0 4px 16px #0003}
+#brand{left:10px;font-weight:850;letter-spacing:.3px}#brand small{display:block;font-weight:500;font-size:10px;opacity:.8}
+#stats{right:10px;text-align:right;font-size:12px;line-height:1.55}
+#tabs{position:fixed;z-index:5;top:82px;left:10px;display:flex;gap:5px;flex-wrap:wrap;max-width:min(620px,calc(100vw - 20px))}
+#tabs button{font-size:11px;padding:8px 9px;background:#183628e8}
+#tabs button.active{background:var(--gold);color:#2b1e0d}
+#panel{position:fixed;z-index:4;left:10px;bottom:10px;width:min(370px,calc(100vw - 20px));max-height:48vh;overflow:auto;background:#f7f3eaf2;border:1px solid #ffffffa8;border-radius:16px;padding:12px;box-shadow:0 8px 24px #0003}
+#panel h3{font-size:15px;margin:0 0 8px;color:#243b2c}#panel p{font-size:12px;line-height:1.45;margin:5px 0;color:#56645a}
+#panel label{font-size:11px;font-weight:800;display:block;margin-top:7px}
+#panel select,#panel input{width:100%;padding:9px;border:1px solid #d0cabb;border-radius:9px;background:#fffdf7;color:#26372d;margin:4px 0}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.item{padding:8px 0;border-top:1px solid #ddd8cb;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.item b{font-size:12px}.item small{display:block;font-size:10px;color:#6c766e}
+.item button{font-size:11px;padding:7px 9px;white-space:nowrap}
+.pill{display:inline-block;background:#e7e0d0;border-radius:20px;padding:3px 7px;font-size:10px;font-weight:800}
+#toast{position:fixed;z-index:8;left:50%;top:145px;transform:translateX(-50%);background:#142a21e8;color:white;padding:9px 14px;border-radius:12px;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center;max-width:90vw}
+#help{position:fixed;z-index:3;bottom:12px;right:12px;background:#142a21c9;color:white;padding:8px 10px;border-radius:11px;font-size:10px;max-width:220px;pointer-events:none}
+#intro{position:fixed;inset:0;z-index:10;background:#102319e8;display:grid;place-items:center;padding:18px;color:white;text-align:center}
+#intro section{max-width:420px;background:#203c2c;padding:25px;border-radius:20px;box-shadow:0 12px 42px #0006}
+#intro h1{font-size:27px;margin:0 0 6px}#intro p{font-size:13px;line-height:1.5;color:#e4ebe3}#intro button{background:var(--gold);color:#2b1c0a;padding:12px 22px}
+#mobilepad{position:fixed;z-index:4;right:14px;bottom:100px;display:grid;grid-template-columns:repeat(3,43px);gap:4px}
+#mobilepad button{height:40px;padding:0;background:#183628c9}
+.hidden{display:none!important}
+@media(max-width:600px){#tabs{top:75px;max-width:calc(100vw - 20px)}#tabs button{font-size:10px;padding:7px}#panel{max-height:42vh}#help{display:none}#stats{font-size:10px}#brand{font-size:12px}}
+</style>
+</head>
+<body>
+<div id="brand">🐦 KUŞÇULAR DERNEĞİ<small>3D GÜVERCİN YAŞAM SİMÜLATÖRÜ • V4</small></div>
+<div id="stats">💰 <span id="money">1200</span> TL<br>🌾 <span id="feed">30</span> yem · 💧 <span id="water">10</span> su<br>🐦 <span id="birdCount">6</span> kuş</div>
+<nav id="tabs">
+<button data-tab="loft" class="active">🏠 Kümes</button><button data-tab="birds">🐦 Kuşlarım</button><button data-tab="breed">💞 Eşleştirme</button><button data-tab="flight">🕊️ Uçuş</button><button data-tab="market">🛒 Pazar</button><button data-tab="tasks">🏆 Görevler</button><button data-tab="book">📚 Irk rehberi</button>
+</nav>
+<section id="panel"></section>
+<div id="toast"></div>
+<div id="help">Serbest kamera: sürükle / yakınlaştır. Uçuşta WASD veya ok tuşları. Mobilde yön tuşlarını kullan.</div>
+<div id="mobilepad" class="hidden"><span></span><button data-k="w">▲</button><span></span><button data-k="a">◀</button><button data-k="s">▼</button><button data-k="d">▶</button></div>
+<div id="intro"><section><h1>KUŞÇULAR DERNEĞİ</h1><p>Bir kümes kur, güvercinlerini tanı, eşleştir, yavru büyüt ve uçuşlarını izle.<br><br>Bu sürüm; kümes yönetimi, kuş kataloğu, eşleştirme, yumurta-yavru döngüsü, pazar, görevler ve serbest kamerayı içeren oynanabilir prototiptir.</p><button id="start">KÜMESE GİR</button></section></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+const $=id=>document.getElementById(id);
+const catalog=[
+['Arap','Taklacı',0x25252a,'Siyah / koyu tonlu yerel renk tipi.'],['Açık gök','Taklacı',0xb7c4d0,'Açık gri-mavi ton.'],['Kapalı gök','Taklacı',0x687787,'Koyu gök tonları.'],['Çakmaklı','Taklacı',0x69717c,'Kanat desenli renk tipi.'],['Dumanlı','Taklacı',0x89939d,'Duman grisi ton.'],['Limon','Taklacı',0xcbbd72,'Sarımsı açık ton.'],['Paçalı','Taklacı',0xaaa9a1,'Ayak tüyü özelliği; farklı renklerde olabilir.'],['Mardin','Taklacı',0x8a7770,'Bölgesel taklacı tipi.'],
+['Mavi posta','Posta',0x758394,'Yön bulma ve uzun mesafe uçuşu için yetiştirilen posta tipi.'],['Beyaz posta','Posta',0xe8e7df,'Beyaz renkli posta tipi.'],['Kırmızı posta','Posta',0x9a5144,'Kızıl tonlu posta tipi.'],['Siyah posta','Posta',0x34343a,'Siyah renkli posta tipi.'],
+['Tavus','Süs',0xf0eee6,'Yelpaze kuyruklu süs güvercini.'],['Hünkari','Süs',0xc5a17b,'İzmir kökenli süs güvercini; tepe ve gül detayları görülebilir.'],['Lahore','Süs',0xe8e1d3,'İki renkli desenli süs güvercini.'],['Jakoben','Süs',0xe4e0d4,'Baş çevresinde tüy başlığı olan süs güvercini.'],['Kıvırcık','Süs',0xc9c3b6,'Kıvrımlı kanat tüyleriyle bilinen süs güvercini.'],['Buhara','Süs',0x9a8d81,'Tepe ve paça tüyleriyle tanınan süs tipi.'],['Şebap','Süs',0x514d4a,'Gösterişli vücut yapılı süs tipi.'],['Taklacı paçalı','Taklacı',0x777c83,'Paça tüyleri belirgin taklacı tipi.']
+];
+let state={money:1200,feed:30,water:10,coopLevel:1,day:1,birds:[
+{id:1,name:'Arap',group:'Taklacı',sex:'Erkek',age:220,color:0x25252a,health:100,energy:90,paired:null,origin:'Başlangıç kuşu'},
+{id:2,name:'Arap',group:'Taklacı',sex:'Dişi',age:210,color:0x25252a,health:100,energy:90,paired:null,origin:'Başlangıç kuşu'},
+{id:3,name:'Açık gök',group:'Taklacı',sex:'Erkek',age:180,color:0xb7c4d0,health:100,energy:90,paired:null,origin:'Başlangıç kuşu'},
+{id:4,name:'Çakmaklı',group:'Taklacı',sex:'Dişi',age:160,color:0x69717c,health:100,energy:90,paired:null,origin:'Başlangıç kuşu'},
+{id:5,name:'Mavi posta',group:'Posta',sex:'Erkek',age:200,color:0x758394,health:100,energy:90,paired:null,origin:'Başlangıç kuşu'},
+{id:6,name:'Tavus',group:'Süs',sex:'Dişi',age:190,color:0xf0eee6,health:100,energy:90,paired:null,origin:'Başlangıç kuşu'}],eggs:[],chicks:[],pairs:[],selected:1,flight:'landed',completed:[],waterFresh:true,feedToday:false};
+let nextId=7, selected3d=0;
+const save=()=>{try{localStorage.setItem('kdernegi_save',JSON.stringify({state,nextId}))}catch{}};
+try{const s=JSON.parse(localStorage.getItem('kdernegi_save'));if(s?.state){state=s.state;nextId=s.nextId||7}}catch{}
+function toast(s){$('toast').textContent=s;$('toast').style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.opacity=0,2300)}
+function sync(){ $('money').textContent=state.money;$('feed').textContent=state.feed;$('water').textContent=state.water;$('birdCount').textContent=state.birds.length+state.chicks.length;save();}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fcfe7);scene.fog=new THREE.Fog(0x9fcfe7,42,115);
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,220);camera.position.set(13,11,19);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);
+const orbit=new OrbitControls(camera,renderer.domElement);orbit.target.set(0,2,0);orbit.enableDamping=true;orbit.maxPolarAngle=Math.PI*.49;orbit.minDistance=5;orbit.maxDistance=65;
+scene.add(new THREE.HemisphereLight(0xffffff,0x63774e,2));const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-14,24,10);sun.castShadow=true;scene.add(sun);
+const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.82});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),mat(0x78a85e));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
+const grid=new THREE.GridHelper(100,50,0x557b49,0x84aa70);grid.position.y=-.1;scene.add(grid);
+const wood=mat(0x8a5935),roofMat=mat(0x813e32),dark=mat(0x38271e);
+const loft=new THREE.Mesh(new THREE.BoxGeometry(9,5,7),wood);loft.position.set(0,2.5,-13);loft.castShadow=true;loft.receiveShadow=true;scene.add(loft);
+const roof=new THREE.Mesh(new THREE.ConeGeometry(7,3.2,4),roofMat);roof.rotation.y=Math.PI/4;roof.position.set(0,6.5,-13);scene.add(roof);
+const door=new THREE.Mesh(new THREE.BoxGeometry(1.8,2.8,.15),dark);door.position.set(0,1.4,-9.42);scene.add(door);
+for(let x of [-3,0,3]){let box=new THREE.Mesh(new THREE.BoxGeometry(2,1.1,.9),mat(0xb68b5d));box.position.set(x,3,-9);scene.add(box);}
+for(let i=0;i<22;i++){let x=Math.sin(i*2.2)*31,z=-12-Math.cos(i*1.7)*29;let tr=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,2.4,8),mat(0x67462b));tr.position.set(x,1.2,z);scene.add(tr);let crown=new THREE.Mesh(new THREE.SphereGeometry(1.45,9,7),mat(0x3d7d3e));crown.position.set(x,3,z);crown.scale.y=1.3;scene.add(crown);}
+const birdMeshes=[];
+function makeBird(data){const g=new THREE.Group(),bodyMat=mat(data.color),wingMat=mat((data.color^0x202020)&0xffffff),beakMat=mat(0xd99d4d),eyeMat=mat(0x141414);
+ const body=new THREE.Mesh(new THREE.SphereGeometry(.54,16,12),bodyMat);body.scale.set(1.25,.72,.78);body.castShadow=true;g.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.3,14,10),bodyMat);head.position.set(.58,.43,0);g.add(head);
+ const beak=new THREE.Mesh(new THREE.ConeGeometry(.085,.28,7),beakMat);beak.rotation.z=-Math.PI/2;beak.position.set(.91,.43,0);g.add(beak);
+ const eye=new THREE.Mesh(new THREE.SphereGeometry(.045,8,8),eyeMat);eye.position.set(.68,.52,.27);g.add(eye);
+ const tail=new THREE.Mesh(new THREE.ConeGeometry(data.name==='Tavus'?.52:.27,.82,data.name==='Tavus'?12:7),wingMat);tail.rotation.z=Math.PI/2;tail.position.set(-.85,.12,0);g.add(tail);
+ const wings=[];for(let s of [-1,1]){let w=new THREE.Mesh(new THREE.SphereGeometry(.43,12,9),wingMat);w.scale.set(1.05,.15,.65);w.position.set(-.08,.2,s*.38);g.add(w);wings.push(w);}
+ g.userData.wings=wings;return g;}
+function rebuildBirdMeshes(){for(const b of birdMeshes)scene.remove(b.mesh);birdMeshes.length=0;state.birds.forEach((d,i)=>{let mesh=makeBird(d);mesh.position.set((i%4-1.5)*2,1,Math.floor(i/4)*1.4+1);scene.add(mesh);birdMeshes.push({id:d.id,mesh});});}
+rebuildBirdMeshes();
+const tabs=[...document.querySelectorAll('#tabs button')];let currentTab='loft';
+function setTab(t){currentTab=t;tabs.forEach(b=>b.classList.toggle('active',b.dataset.tab===t));renderPanel();}
+tabs.forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+function birdById(id){return state.birds.find(b=>b.id===Number(id))}
+function sexIcon(s){return s==='Erkek'?'♂':'♀'}
+function renderPanel(){let p=$('panel');let html='';
+if(currentTab==='loft'){html=`<h3>🏠 Kümesin</h3><p><span class="pill">Seviye ${state.coopLevel}</span> Kümes kapasitesi: ${state.coopLevel*8} kuş</p><p>Gün ${state.day} · ${state.birds.length} yetişkin · ${state.eggs.length} yumurta · ${state.chicks.length} yavru</p><div class="actions"><button id="giveFeed">🌾 Yem ver (-2)</button><button id="freshWater">💧 Suyu tazele</button><button id="clean">🧹 Kümesi temizle</button><button id="upgrade">🪚 Kümesi büyüt (${300*state.coopLevel} TL)</button><button id="nextDay">🌅 Sonraki güne geç</button><button id="saveNow">💾 Oyunu kaydet</button></div><p>İpucu: Kuşların bakımını yap, uygun yaşta iki kuşu eşleştir. Yumurtalar birkaç oyun günü sonra yavruya dönüşür.</p>`;}
+if(currentTab==='birds'){html=`<h3>🐦 Kuş koleksiyonum</h3><p>Kuşa dokunarak seç. Cins, grup, yaş ve sağlık bilgilerini takip et.</p>`+state.birds.map(b=>`<div class="item"><div><b>${b.name} ${sexIcon(b.sex)}</b><small>${b.group} · ${b.age} günlük · Sağlık ${b.health}% · ${b.origin}</small></div><button data-select="${b.id}">Seç</button></div>`).join('')+`<p>Seçili kuş: #${state.selected}</p>`;}
+if(currentTab==='breed'){let males=state.birds.filter(b=>b.sex==='Erkek'&&!b.paired),females=state.birds.filter(b=>b.sex==='Dişi'&&!b.paired);html=`<h3>💞 Eşleştirme ve üretim</h3><p>Sağlıklı, eşleşmemiş bir erkek ve dişi seç. Eşleşen çift bir oyun günü sonra yumurta oluşturabilir.</p><label>Erkek kuş</label><select id="male">${males.map(b=>`<option value="${b.id}">${b.name} #${b.id}</option>`).join('')}</select><label>Dişi kuş</label><select id="female">${females.map(b=>`<option value="${b.id}">${b.name} #${b.id}</option>`).join('')}</select><button id="pairBtn" style="width:100%;margin-top:5px" ${!males.length||!females.length?'disabled':''}>Çifti eşleştir</button><h3 style="margin-top:12px">🥚 Kuluçka ve yavrular</h3>`+(state.eggs.map(e=>`<div class="item"><div><b>Yumurta #${e.id}</b><small>${e.parents} · Kalan ${e.days} gün</small></div><span class="pill">Kuluçkada</span></div>`).join('')||'<p>Şu anda yumurta yok.</p>')+(state.chicks.map(c=>`<div class="item"><div><b>Yavru ${c.name}</b><small>${c.age} günlük · Ebeveyn: ${c.parents}</small></div><span class="pill">Yavru</span></div>`).join('')||'<p>Henüz yavru yok.</p>');}
+if(currentTab==='flight'){html=`<h3>🕊️ Uçuş alanı</h3><p>Serbest kamerayı sürükleyerek döndür. Tek kuş uçuşunda WASD / ok tuşlarıyla yönlendir. Sürü uçuşu kuşları birlikte hareket ettirir.</p><label>Uçurulacak kuş</label><select id="flyBird">${state.birds.map(b=>`<option value="${b.id}" ${b.id===state.selected?'selected':''}>${b.name} ${sexIcon(b.sex)} #${b.id}</option>`).join('')}</select><div class="actions"><button id="soloFly">🐦 Tek kuş uçur</button><button id="flockFly">🕊️ Sürüyü uçur</button><button id="landAll">🏠 Kümese indir</button><button id="toggleOrbit">🎥 Serbest kamera</button></div><p>Uçuş enerjisi zamanla azalır. Kuşlarını dinlendirmek için kümese indir.</p>`;}
+if(currentTab==='market'){html=`<h3>🛒 Güvercin pazarı</h3><p>Yeni kuşlar satın al. Satın almadan önce cins ve gruba dikkat et.</p>`+catalog.map((c,i)=>`<div class="item"><div><b>${c[0]}</b><small>${c[1]} · ${c[3]}</small></div><button data-buy="${i}">${[180,170,190,200,210,190,210,220,250,220,220,220,260,320,280,300,300,320,350,230][i]} TL</button></div>`).join('')+`<p>Satış: Kuşlarım sekmesinden seçtiğin kuşu 100–350 TL arası oyun içi bedelle satabilirsin.</p><button id="sellSelected" style="width:100%">Seçili kuşu sat</button>`;}
+if(currentTab==='tasks'){let tasks=[['feed','Kuşlara yem ver',state.feedToday,80],['water','Suyu tazele',state.waterFresh,60],['fly','Bir uçuş yap',state.completed.includes('fly'),100],['pair','Bir çift oluştur',state.completed.includes('pair'),150],['clean','Kümesi temizle',state.completed.includes('clean'),70]];html=`<h3>🏆 Günlük görevler</h3><p>Görevleri tamamlayarak oyun içi para kazan.</p>`+tasks.map(t=>`<div class="item"><div><b>${t[1]}</b><small>${t[2]?'Tamamlandı':'Bekliyor'}</small></div><button data-reward="${t[0]}" ${t[2]?'disabled':''}>${t[3]} TL al</button></div>`).join('')+`<p>Ödüller her görev için bir kez alınır. Yeni gün başladığında günlük bakım görevleri yenilenir.</p>`;}
+if(currentTab==='book'){html=`<h3>📚 Güvercin ırk rehberi</h3><p>Oyundaki örnek katalog. Aynı adla anılan renk ve tipler yöreye göre değişebilir; bu liste bütün dünya ırklarının eksiksiz listesi değildir.</p>`+['Taklacı','Posta','Süs'].map(group=>`<h3>${group} güvercinleri</h3>`+catalog.filter(c=>c[1]===group).map(c=>`<div class="item"><div><b>${c[0]}</b><small>${c[3]}</small></div><span class="pill">${group}</span></div>`).join('')).join('');}
+p.innerHTML=html;wirePanel();}
+function wirePanel(){
+ $('giveFeed')?.addEventListener('click',()=>{if(state.feed<2)return toast('Yem kalmadı. Pazardan yem sistemi sonraki sürümde.');state.feed-=2;state.feedToday=true;state.birds.forEach(b=>b.health=Math.min(100,b.health+1));sync();toast('Kuşlara yem verildi.');renderPanel();});
+ $('freshWater')?.addEventListener('click',()=>{if(state.water<1)return toast('Su stoğu yok.');state.water--;state.waterFresh=true;sync();toast('Suluklar tazelendi.');renderPanel();});
+ $('clean')?.addEventListener('click',()=>{state.money=Math.max(0,state.money-10);state.birds.forEach(b=>b.health=Math.min(100,b.health+2));state.completed.push('clean');sync();toast('Kümes temizlendi.');renderPanel();});
+ $('upgrade')?.addEventListener('click',()=>{let cost=300*state.coopLevel;if(state.money<cost)return toast('Yeterli paran yok.');state.money-=cost;state.coopLevel++;sync();toast('Kümes büyütüldü! Kapasite arttı.');renderPanel();});
+ $('nextDay')?.addEventListener('click',nextDay);$('saveNow')?.addEventListener('click',()=>{save();toast('Oyun kaydedildi.');});
+ document.querySelectorAll('[data-select]').forEach(b=>b.onclick=()=>{state.selected=Number(b.dataset.select);selected3d=state.birds.findIndex(x=>x.id===state.selected);toast('Kuş seçildi.');renderPanel();});
+ $('pairBtn')?.addEventListener('click',()=>{let m=birdById($('male').value),f=birdById($('female').value);if(!m||!f)return;if(m.age<150||f.age<150)return toast('Eşleştirme için kuşların oyun içinde en az 150 günlük olması gerekiyor.');m.paired=f.id;f.paired=m.id;state.pairs.push({male:m.id,female:f.id,laid:false});state.completed.push('pair');save();toast('Çift eşleştirildi. Sonraki günlerde yumurta ihtimali var.');renderPanel();});
+ $('soloFly')?.addEventListener('click',()=>{state.selected=Number($('flyBird').value);startSolo();state.completed.push('fly');renderPanel();});
+ $('flockFly')?.addEventListener('click',()=>{startFlock();state.completed.push('fly');renderPanel();});
+ $('landAll')?.addEventListener('click',landAll);$('toggleOrbit')?.addEventListener('click',()=>{orbit.enabled=!orbit.enabled;toast(orbit.enabled?'Serbest kamera açık.':'Kamera kilitlendi.');});
+ document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(Number(b.dataset.buy)));
+ $('sellSelected')?.addEventListener('click',()=>{let b=birdById(state.selected);if(!b)return toast('Önce bir kuş seç.');if(b.paired)return toast('Eşleşmiş kuşu satmadan önce eşini ayırmalısın.');state.money+=180;state.birds=state.birds.filter(x=>x.id!==b.id);state.selected=state.birds[0]?.id||0;rebuildBirdMeshes();sync();toast('Kuş oyun pazarına satıldı: +180 TL');renderPanel();});
+ document.querySelectorAll('[data-reward]').forEach(b=>b.onclick=()=>{let k=b.dataset.reward;let taskMap={feed:state.feedToday,water:state.waterFresh,fly:state.completed.includes('fly'),pair:state.completed.includes('pair'),clean:state.completed.includes('clean')};if(!taskMap[k])return toast('Önce görevi tamamla.');let amount=Number(b.textContent.split(' ')[0]);state.money+=amount;if(k==='feed')state.feedToday=false;if(k==='water')state.waterFresh=false;state.completed=state.completed.filter(x=>x!==k);sync();toast('Görev ödülü alındı: +'+amount+' TL');renderPanel();});
+}
+function buy(i){let c=catalog[i],price=[180,170,190,200,210,190,210,220,250,220,220,220,260,320,280,300,300,320,350,230][i];if(state.money<price)return toast('Yeterli paran yok.');if(state.birds.length+state.chicks.length>=state.coopLevel*8)return toast('Kümes kapasitesi dolu. Önce büyüt.');state.money-=price;state.birds.push({id:nextId++,name:c[0],group:c[1],sex:Math.random()>.5?'Erkek':'Dişi',age:160,color:c[2],health:100,energy:90,paired:null,origin:'Pazardan alındı'});rebuildBirdMeshes();sync();toast(c[0]+' satın alındı.');renderPanel();}
+function nextDay(){state.day++;state.birds.forEach(b=>{b.age++;b.energy=Math.min(100,b.energy+18);if(state.feedToday===false)b.health=Math.max(55,b.health-2);});
+ state.pairs.forEach(p=>{if(!p.laid&&Math.random()>.32){let m=birdById(p.male),f=birdById(p.female);if(m&&f){state.eggs.push({id:nextId++,days:3,parents:m.name+' × '+f.name,breed:m.name});p.laid=true;}}});
+ state.eggs.forEach(e=>e.days--);let hatched=state.eggs.filter(e=>e.days<=0);state.eggs=state.eggs.filter(e=>e.days>0);hatched.forEach(e=>state.chicks.push({id:nextId++,name:e.breed,age:1,parents:e.parents,color:catalog.find(c=>c[0]===e.breed)?.[2]||0x999999}));
+ state.chicks.forEach(c=>c.age++);let matured=state.chicks.filter(c=>c.age>=30);state.chicks=state.chicks.filter(c=>c.age<30);matured.forEach(c=>state.birds.push({id:c.id,name:c.name,group:catalog.find(x=>x[0]===c.name)?.[1]||'Taklacı',sex:Math.random()>.5?'Erkek':'Dişi',age:c.age,color:c.color,health:100,energy:100,paired:null,origin:'Kümeste yetişti'}));
+ state.feedToday=false;state.waterFresh=false;state.completed=[];rebuildBirdMeshes();sync();toast('Yeni gün başladı. Yumurtalar ve yavrular kontrol edildi.');renderPanel();}
+function startSolo(){state.flight='solo';birdsVisible(true);let b=birdMeshes.find(x=>x.id===state.selected);if(!b){toast('Uçurmak için kuş seç.');return;}b.mesh.position.y=4;orbit.target.copy(b.mesh.position);$('mobilepad').classList.remove('hidden');toast('Tek kuş uçuşta. WASD / ok tuşlarıyla yönlendir.');}
+function startFlock(){state.flight='flock';birdsVisible(true);$('mobilepad').classList.add('hidden');toast('Sürü uçuşa çıktı. Serbest kamerayla takip et.');}
+function landAll(){state.flight='landed';birdsVisible(true);birdMeshes.forEach((b,i)=>b.mesh.position.set((i%4-1.5)*2,1,Math.floor(i/4)*1.4+1));$('mobilepad').classList.add('hidden');toast('Kuşlar kümese indi.');}
+function birdsVisible(v){birdMeshes.forEach(b=>b.mesh.visible=v);}
+const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('#mobilepad button').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();keys[b.dataset.k]=true};['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[b.dataset.k]=false));});
+let clock=0;function animate(){requestAnimationFrame(animate);clock+=.016;
+ if(state.flight==='solo'){let b=birdMeshes.find(x=>x.id===state.selected);if(b){let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);b.mesh.position.x=THREE.MathUtils.clamp(b.mesh.position.x+dx*.12,-32,32);b.mesh.position.z=THREE.MathUtils.clamp(b.mesh.position.z+dz*.12,-38,25);b.mesh.position.y=4+Math.sin(clock*2.4)*.35;b.mesh.userData.wings.forEach((w,i)=>w.rotation.z=Math.sin(clock*14+i*Math.PI)*.65);orbit.target.lerp(b.mesh.position,.025);}}
+ if(state.flight==='flock'){birdMeshes.forEach((b,i)=>{let a=clock*.48+i*2.1;b.mesh.position.set(Math.cos(a)*7,4+Math.sin(clock*2+i)*.7,Math.sin(a)*7-3);b.mesh.rotation.y=-a;b.mesh.userData.wings.forEach((w,j)=>w.rotation.z=Math.sin(clock*14+j*Math.PI)*.6);});}
+ if(state.flight==='landed')birdMeshes.forEach(b=>b.mesh.userData.wings.forEach(w=>w.rotation.z=Math.sin(clock*2)*.025));
+ orbit.update();renderer.render(scene,camera);}
+$('start').onclick=()=>{$('intro').style.display='none';};sync();renderPanel();animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+</script>
+<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{})); }</script>
+</body></html>

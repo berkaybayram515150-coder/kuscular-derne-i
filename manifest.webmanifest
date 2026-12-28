@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "KUŞÇULAR DERNEĞİ",
+  "short_name": "Kuşçular",
+  "description": "3D güvercin yaşam simülatörü",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#9fcfe7",
+  "theme_color": "#1e392a",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
